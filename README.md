@@ -54,6 +54,16 @@ GitHub Actions runs the test suite on pushes and pull requests targeting `main`.
 
 The demo mode is the recommended first check after deployment. FastF1 mode needs outbound internet access and may take longer on the first data load.
 
+## Verify live FastF1 connectivity
+
+The standard test suite uses controlled sample inputs and does not contact FastF1. To verify that the upstream event schedule, session download, and lap-data normalization work together, run:
+
+```bash
+python scripts/smoke_fastf1.py
+```
+
+GitHub Actions also runs this live smoke test when its script, workflow, data-normalization module, or runtime dependencies change. It loads the final 2025 race weekend, so the check uses a completed session rather than a future event.
+
 ## Use real session data
 
 Choose **FastF1 session data** in the sidebar, select a season, choose a Grand Prix from the FastF1 event schedule, and select a session. The event list is retrieved online; the first session-data download may take several minutes. FastF1 availability and upstream data access can change; consult the [FastF1 documentation](https://docs.fastf1.dev/) if a session cannot be loaded.
