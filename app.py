@@ -1,10 +1,11 @@
 from pathlib import Path
+from datetime import datetime
 
 import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from f1_data import normalize_fastf1_laps
+from f1_data import load_openf1_schedule, load_openf1_session
 
 st.set_page_config(page_title="F1 Data Lab", page_icon="🏎️", layout="wide")
 ROOT = Path(__file__).parent
@@ -21,57 +22,62 @@ def load_demo() -> pd.DataFrame:
 
 
 @st.cache_data(show_spinner=True, ttl=86400)
-def load_event_schedule(year: int) -> list[str]:
-    """Return event names available in the selected FastF1 season."""
-    import fastf1
-
-    schedule = fastf1.get_event_schedule(year, include_testing=False)
-    return schedule["EventName"].dropna().astype(str).tolist()
+def cached_openf1_schedule(year: int) -> pd.DataFrame:
+    """Load historical session metadata from OpenF1."""
+    return load_openf1_schedule(year)
 
 
 @st.cache_data(show_spinner=True, ttl=3600)
-def load_fastf1_session(year: int, event_name: str, session_code: str) -> pd.DataFrame:
-    """Load and normalize lap data for a session through FastF1."""
-    import fastf1
-
-    cache_dir = ROOT / ".fastf1_cache"
-    cache_dir.mkdir(exist_ok=True)
-    fastf1.Cache.enable_cache(str(cache_dir))
-    session = fastf1.get_session(year, event_name, session_code)
-    session.load(laps=True, telemetry=False, weather=False, messages=False)
-    return normalize_fastf1_laps(session.laps.copy())
+def cached_openf1_laps(session_key: int) -> pd.DataFrame:
+    """Load and normalize a historical OpenF1 session."""
+    return load_openf1_session(session_key)
 
 
 with st.sidebar:
     st.header("Data source")
-    source = st.radio("Choose data", ["Demo dataset", "FastF1 session data"])
-    if source == "FastF1 session data":
-        from datetime import datetime
-
-        year = st.number_input("Season", min_value=2018, max_value=2035, value=datetime.now().year, step=1)
+    source = st.radio("Choose data", ["Demo dataset", "OpenF1 historical data"])
+    if source == "OpenF1 historical data":
+        year = st.number_input(
+            "Season", min_value=2023, max_value=2035, value=datetime.now().year, step=1
+        )
         try:
-            event_names = load_event_schedule(int(year))
-        except Exception:
-            st.error("Could not load the event schedule. Check your internet connection and FastF1 availability.")
+            schedule = cached_openf1_schedule(int(year))
+        except Exception as exc:
+            st.error(f"Could not load the OpenF1 session schedule: {exc}")
             st.stop()
-        if not event_names:
-            st.warning("No Grand Prix events were found for this season.")
+
+        if schedule.empty:
+            st.warning("No historical sessions were found for this season. OpenF1 currently provides historical data from 2023 onwards.")
             st.stop()
-        event_name = st.selectbox("Grand Prix", event_names)
-        session_code = st.selectbox("Session", ["R", "Q", "SQ", "S", "FP1", "FP2", "FP3"])
-        st.caption("The event list is loaded from FastF1. The first session-data load may take a few minutes and requires an internet connection.")
+
+        meetings = (
+            schedule[["meeting_key", "meeting_name"]]
+            .drop_duplicates()
+            .sort_values("meeting_name")
+        )
+        meeting_name = st.selectbox("Grand Prix", meetings["meeting_name"].tolist())
+        meeting_sessions = schedule[schedule["meeting_name"] == meeting_name].copy()
+        meeting_sessions = meeting_sessions.sort_values("date_start")
+        session_labels = meeting_sessions["session_name"].astype(str).tolist()
+        session_name = st.selectbox("Session", session_labels)
+        selected_session = meeting_sessions[
+            meeting_sessions["session_name"].astype(str) == session_name
+        ].iloc[0]
+        session_key = int(selected_session["session_key"])
+        st.caption("Historical data from 2023 onwards. Live timing is not included in the free OpenF1 API.")
     else:
         st.caption("The bundled sample data works without an internet connection.")
+
 
 try:
     if source == "Demo dataset":
         laps_df = load_demo()
         session_label = "Demo session · illustrative sample data"
     else:
-        laps_df = load_fastf1_session(int(year), event_name, session_code)
-        session_label = f"{year} {event_name} · {session_code}"
-except Exception:
-    st.error("Could not load the selected session. Check the event name, season, internet connection, and FastF1 availability.")
+        laps_df = cached_openf1_laps(session_key)
+        session_label = f"{year} {meeting_name} · {session_name}"
+except Exception as exc:
+    st.error(f"Could not load the selected session: {exc}")
     st.stop()
 
 if laps_df.empty:
@@ -98,8 +104,10 @@ left, right = st.columns(2)
 with left:
     st.markdown("#### Lap-time progression")
     if not view.empty:
-        fig = px.line(view, x="LapNumber", y="LapTimeSeconds", color="Driver", markers=True,
-                      labels={"LapNumber": "Lap", "LapTimeSeconds": "Lap time (s)"})
+        fig = px.line(
+            view, x="LapNumber", y="LapTimeSeconds", color="Driver", markers=True,
+            labels={"LapNumber": "Lap", "LapTimeSeconds": "Lap time (s)"},
+        )
         st.plotly_chart(fig, use_container_width=True)
     else:
         st.info("Select at least one driver to display the chart.")
@@ -108,8 +116,10 @@ with right:
     st.markdown("#### Average lap time by driver")
     if not view.empty:
         pace = view.groupby("Driver", as_index=False)["LapTimeSeconds"].mean().sort_values("LapTimeSeconds")
-        fig = px.bar(pace, x="Driver", y="LapTimeSeconds", color="Driver",
-                     labels={"LapTimeSeconds": "Average lap time (s)"})
+        fig = px.bar(
+            pace, x="Driver", y="LapTimeSeconds", color="Driver",
+            labels={"LapTimeSeconds": "Average lap time (s)"},
+        )
         st.plotly_chart(fig, use_container_width=True)
     else:
         st.info("Select at least one driver to display the chart.")
@@ -119,4 +129,8 @@ st.dataframe(view.sort_values(["Driver", "LapNumber"]), use_container_width=True
 csv = view.to_csv(index=False).encode("utf-8")
 st.download_button("Download selected laps as CSV", data=csv, file_name="f1_data_lab_laps.csv", mime="text/csv")
 st.divider()
+if source == "OpenF1 historical data":
+    st.caption("Historical session data provided by OpenF1 · https://openf1.org/")
+else:
+    st.caption("Demo values are synthetic and illustrative, not official timing data.")
 st.caption("F1 Data Lab is an independent fan-made project and is not affiliated with Formula 1, FIA, or any F1 team.")
