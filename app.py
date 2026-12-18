@@ -22,6 +22,15 @@ def load_demo() -> pd.DataFrame:
     return pd.read_csv(DEMO_FILE)
 
 
+@st.cache_data(show_spinner=True, ttl=86400)
+def load_event_schedule(year: int) -> list[str]:
+    """Return official event names available in the selected FastF1 season."""
+    import fastf1
+
+    schedule = fastf1.get_event_schedule(year, include_testing=False)
+    return schedule["EventName"].dropna().astype(str).tolist()
+
+
 @st.cache_data(show_spinner=True, ttl=3600)
 def load_fastf1_session(
     year: int, event_name: str, session_code: str
@@ -55,19 +64,36 @@ with st.sidebar:
     source = st.radio("Choose data", ["Demo dataset", "FastF1 session data"])
 
     if source == "FastF1 session data":
+        from datetime import datetime
+
         year = st.number_input(
-            "Season", min_value=2018, max_value=2035, value=2024, step=1
+            "Season",
+            min_value=2018,
+            max_value=2035,
+            value=datetime.now().year,
+            step=1,
         )
-        event_name = st.text_input(
-            "Grand Prix name",
-            value="British Grand Prix",
-            help="Use an event name recognized by FastF1.",
-        )
+        try:
+            event_names = load_event_schedule(int(year))
+        except Exception as exc:
+            st.error(
+                "Could not load the event schedule. Check your internet connection "
+                "and FastF1 availability."
+            )
+            st.exception(exc)
+            st.stop()
+
+        if not event_names:
+            st.warning("No Grand Prix events were found for this season.")
+            st.stop()
+
+        event_name = st.selectbox("Grand Prix", event_names)
         session_code = st.selectbox(
             "Session", ["R", "Q", "SQ", "S", "FP1", "FP2", "FP3"]
         )
         st.caption(
-            "The first load may take a few minutes and requires an internet connection."
+            "The event list is loaded from FastF1. The first session-data load "
+            "may take a few minutes and requires an internet connection."
         )
     else:
         st.caption("The bundled sample data works without an internet connection.")
