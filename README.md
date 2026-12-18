@@ -38,7 +38,7 @@ Choose **Demo dataset** to explore the included illustrative data without an int
 
 ## Use real session data
 
-Choose **FastF1 session data** in the sidebar, then enter a season, Grand Prix event name, and session. The first download may take several minutes. FastF1 availability and upstream data access can change; consult the [FastF1 documentation](https://docs.fastf1.dev/) if a session cannot be loaded.
+Choose **FastF1 session data** in the sidebar, select a season, choose a Grand Prix from the FastF1 event schedule, and select a session. The event list is retrieved online; the first session-data download may take several minutes. FastF1 availability and upstream data access can change; consult the [FastF1 documentation](https://docs.fastf1.dev/) if a session cannot be loaded.
 
 ## Data and attribution
 
@@ -48,7 +48,7 @@ Choose **FastF1 session data** in the sidebar, then enter a season, Grand Prix e
 
 ## Roadmap
 
-- [ ] Add race schedule browser.
+- [x] Add a season-aware Grand Prix schedule browser powered by FastF1.
 - [ ] Add qualifying and race pace comparison modes.
 - [ ] Add tyre-stint visualization.
 - [ ] Add pit-stop and safety-car context where reliable data is available.
