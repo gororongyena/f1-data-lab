@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from f1_data import normalize_openf1_laps
+import f1_data\nfrom f1_data import normalize_openf1_laps
 
 
 def sample_data():
@@ -60,3 +60,27 @@ def test_normalizer_returns_empty_frame_when_no_valid_laps_exist():
     laps, drivers, stints = sample_data()
     result = normalize_openf1_laps(laps.iloc[[3]], drivers, stints)
     assert result.empty
+
+
+def test_schedule_joins_grand_prix_names(monkeypatch):
+    responses = [
+        pd.DataFrame({
+            "session_key": [9839],
+            "meeting_key": [1276],
+            "session_name": ["Race"],
+            "date_start": ["2025-12-07T13:00:00+00:00"],
+        }),
+        pd.DataFrame({
+            "meeting_key": [1276],
+            "meeting_name": ["Abu Dhabi Grand Prix"],
+        }),
+    ]
+
+    def fake_fetch(endpoint, params):
+        return responses.pop(0)
+
+    monkeypatch.setattr(f1_data, "_fetch", fake_fetch)
+    schedule = f1_data.load_openf1_schedule(2025)
+
+    assert schedule.loc[0, "meeting_name"] == "Abu Dhabi Grand Prix"
+    assert schedule.loc[0, "session_name"] == "Race"
