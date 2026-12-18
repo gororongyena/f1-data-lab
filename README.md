@@ -58,6 +58,12 @@ python scripts/smoke_openf1.py
 
 GitHub Actions runs this check when its script, workflow, data module, or runtime dependencies change. OpenF1's free historical API is limited to 3 requests per second and 30 requests per minute; the app caches schedule and session responses to avoid unnecessary requests.
 
+## Live demo
+
+Try the deployed dashboard: **[F1 Data Lab](https://f1-data-lab-gororong.streamlit.app/)**.
+
+The app is hosted on Streamlit Community Cloud. Select Demo dataset for an offline-style walkthrough, or OpenF1 historical data to load completed sessions (2023 onwards).
+
 ## Deploy with Streamlit Community Cloud
 
 1. Sign in to [Streamlit Community Cloud](https://share.streamlit.io/) with GitHub and authorize access to this public repository.
