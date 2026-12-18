@@ -52,12 +52,12 @@ Choose **FastF1 session data** in the sidebar, select a season, choose a Grand P
 - [ ] Add qualifying and race pace comparison modes.
 - [ ] Add tyre-stint visualization.
 - [ ] Add pit-stop and safety-car context where reliable data is available.
-- [ ] Improve error messages and add automated tests.
+- [x] Add automated tests for the bundled demo dataset and basic data integrity.
 - [ ] Add Korean and English interface support.
 
 ## Contributing
 
-Issues, bug reports, documentation improvements, and code contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+Issues, bug reports, documentation improvements, and code contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Use the issue templates when reporting a bug or proposing a feature. The project is an early prototype, so please include reproducible details and avoid treating synthetic demo values as official timing data.
 
 ## License
 
