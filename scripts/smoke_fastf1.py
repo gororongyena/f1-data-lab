@@ -1,7 +1,12 @@
 """Live FastF1 smoke test against the latest completed 2025 race weekend."""
 
 from pathlib import Path
+import sys
 import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 import fastf1
 
