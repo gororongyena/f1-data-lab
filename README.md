@@ -1,0 +1,64 @@
+# F1 Data Lab
+
+**F1 Data Lab** is an independent, beginner-friendly open-source project for exploring Formula 1 session data. It provides an interactive dashboard for comparing driver lap times and viewing pace trends.
+
+> **Project status:** early prototype. The bundled demo dataset is synthetic and illustrative; it is not official race timing data.
+
+## Features
+
+- Offline demo mode using the bundled sample dataset.
+- Optional session loading through the [FastF1](https://github.com/theOehrly/Fast-F1) Python package.
+- Driver selection and lap-time progression chart.
+- Average lap-time comparison.
+- Download filtered lap data as CSV.
+
+## Run locally
+
+Python 3.10 or newer is recommended.
+
+```bash
+git clone https://github.com/gororongyena/f1-data-lab.git
+cd f1-data-lab
+python -m venv .venv
+```
+
+Activate the environment:
+
+- Windows PowerShell: `.venv\\Scripts\\Activate.ps1`
+- macOS/Linux: `source .venv/bin/activate`
+
+Install dependencies and start the app:
+
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+Choose **Demo dataset** to explore the included illustrative data without an internet connection.
+
+## Use real session data
+
+Choose **FastF1 session data** in the sidebar, then enter a season, Grand Prix event name, and session. The first download may take several minutes. FastF1 availability and upstream data access can change; consult the [FastF1 documentation](https://docs.fastf1.dev/) if a session cannot be loaded.
+
+## Data and attribution
+
+- `data/demo_laps.csv` contains synthetic illustrative data created for this project. It must not be cited as official timing data.
+- Real session data is retrieved at runtime using FastF1. Review FastF1's documentation and terms before redistributing data.
+- This project is unofficial and is not affiliated with Formula 1, FIA, or any team.
+
+## Roadmap
+
+- [ ] Add race schedule browser.
+- [ ] Add qualifying and race pace comparison modes.
+- [ ] Add tyre-stint visualization.
+- [ ] Add pit-stop and safety-car context where reliable data is available.
+- [ ] Improve error messages and add automated tests.
+- [ ] Add Korean and English interface support.
+
+## Contributing
+
+Issues, bug reports, documentation improvements, and code contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+
+## License
+
+This project is released under the MIT License. See [LICENSE](LICENSE).
