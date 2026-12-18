@@ -9,7 +9,9 @@ def sample_laps():
         {
             "Driver": ["VER", "HAM", "NOR", "   "],
             "LapNumber": [1, 2, 3, 4],
-            "LapTime": pd.to_timedelta(["1:30.500", "1:31.250", "NaT", "1:32.000"]),
+            "LapTime": pd.to_timedelta(
+                ["0 days 00:01:30.500", "0 days 00:01:31.250", "NaT", "0 days 00:01:32.000"]
+            ),
             "Compound": ["SOFT", None, "MEDIUM", "HARD"],
             "Stint": [1, 1, 2, 1],
             "IsPersonalBest": [True, False, None, False],
