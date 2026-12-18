@@ -8,9 +8,10 @@
 
 - Offline demo mode using the bundled sample dataset.
 - Optional session loading through the [FastF1](https://github.com/theOehrly/Fast-F1) Python package.
-- Driver selection and lap-time progression chart.
-- Average lap-time comparison.
+- Season-aware Grand Prix selection from the FastF1 event schedule.
+- Driver selection, lap-time progression, and average pace comparison.
 - Download filtered lap data as CSV.
+- Automated tests for demo data integrity and FastF1 lap-data normalization.
 
 ## Run locally
 
@@ -36,6 +37,23 @@ streamlit run app.py
 
 Choose **Demo dataset** to explore the included illustrative data without an internet connection.
 
+## Run tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest -q
+```
+
+GitHub Actions runs the test suite on pushes and pull requests targeting `main`.
+
+## Deploy with Streamlit Community Cloud
+
+1. Sign in to [Streamlit Community Cloud](https://share.streamlit.io/) with GitHub.
+2. Create an app and select `gororongyena/f1-data-lab`, branch `main`, and file path `app.py`.
+3. Deploy. The app installs packages from `requirements.txt`.
+
+The demo mode is the recommended first check after deployment. FastF1 mode needs outbound internet access and may take longer on the first data load.
+
 ## Use real session data
 
 Choose **FastF1 session data** in the sidebar, select a season, choose a Grand Prix from the FastF1 event schedule, and select a session. The event list is retrieved online; the first session-data download may take several minutes. FastF1 availability and upstream data access can change; consult the [FastF1 documentation](https://docs.fastf1.dev/) if a session cannot be loaded.
@@ -49,10 +67,11 @@ Choose **FastF1 session data** in the sidebar, select a season, choose a Grand P
 ## Roadmap
 
 - [x] Add a season-aware Grand Prix schedule browser powered by FastF1.
+- [x] Normalize FastF1 lap data into a stable dashboard schema.
+- [x] Add automated tests for demo data integrity and FastF1 lap normalization.
 - [ ] Add qualifying and race pace comparison modes.
 - [ ] Add tyre-stint visualization.
 - [ ] Add pit-stop and safety-car context where reliable data is available.
-- [x] Add automated tests for the bundled demo dataset and basic data integrity.
 - [ ] Add Korean and English interface support.
 
 ## Contributing
