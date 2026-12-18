@@ -23,20 +23,26 @@ def _fetch(endpoint: str, params: dict[str, Any]) -> pd.DataFrame:
 
 
 def load_openf1_schedule(year: int) -> pd.DataFrame:
-    """Return session metadata for a season."""
+    """Return session metadata enriched with Grand Prix names."""
     schedule = _fetch("sessions", {"year": int(year)})
     if schedule.empty:
         return schedule
 
-    required = {"session_key", "meeting_key", "meeting_name", "session_name", "date_start"}
+    required = {"session_key", "meeting_key", "session_name", "date_start"}
     missing = required.difference(schedule.columns)
     if missing:
         raise ValueError(f"OpenF1 session data is missing columns: {', '.join(sorted(missing))}")
 
+    meetings = _fetch("meetings", {"year": int(year)})
+    if meetings.empty or not {"meeting_key", "meeting_name"}.issubset(meetings.columns):
+        raise ValueError("OpenF1 did not return Grand Prix names for this season.")
+
+    meeting_names = meetings[["meeting_key", "meeting_name"]].drop_duplicates("meeting_key")
+    schedule = schedule.merge(meeting_names, on="meeting_key", how="left")
     schedule["date_start"] = pd.to_datetime(schedule["date_start"], errors="coerce", utc=True)
-    return schedule.dropna(subset=["session_key", "meeting_key", "meeting_name", "session_name"]).sort_values(
-        ["date_start", "session_name"]
-    ).reset_index(drop=True)
+    return schedule.dropna(
+        subset=["session_key", "meeting_key", "meeting_name", "session_name"]
+    ).sort_values(["date_start", "session_name"]).reset_index(drop=True)
 
 
 def normalize_openf1_laps(
