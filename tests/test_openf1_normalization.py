@@ -1,7 +1,8 @@
 import pandas as pd
 import pytest
 
-import f1_data\nfrom f1_data import normalize_openf1_laps
+import f1_data
+from f1_data import normalize_openf1_laps
 
 
 def sample_data():
